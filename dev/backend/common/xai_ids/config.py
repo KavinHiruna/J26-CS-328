@@ -5,7 +5,8 @@ Paths are worked out from this file's location, so the project keeps working if
 the dev folder is moved:
     <dev>/backend/common/xai_ids/config.py   <- this file
     <dev>/backend/model/                     <- trained models
-    <dev>/data/raw/                          <- datasets
+    <dev>/data/                              <- Edge-IIoT training dataset
+    <dev>/data/raw/                          <- Component 1 alert fallback
 Override with the environment variables XAI_IDS_DATASET and XAI_IDS_MODEL_DIR.
 """
 import os
@@ -27,14 +28,21 @@ CORS_ORIGINS = os.environ.get("XAI_IDS_CORS_ORIGINS", "*")
 # ---------------------------------------------------------------------------
 # Datasets shown in the sidebar "Dataset" dropdown  (display name -> CSV path)
 # ---------------------------------------------------------------------------
-DEFAULT_DATASET = os.environ.get(
-    "XAI_IDS_DATASET",
-    str(DATA_DIR / "EdgeIIoT_train_80_with_incident_id.csv"),
+_EDGE_IIOT_DATASET = DEV_ROOT / "data" / "EdgeIIoT_train_80_with_incident_id.csv"
+_COMPONENT1_ALERTS = DATA_DIR / "c1_alerts_test20.csv"
+_DATASET_OVERRIDE = os.environ.get("XAI_IDS_DATASET")
+USING_COMPONENT1_FALLBACK = (
+    _DATASET_OVERRIDE is None
+    and not _EDGE_IIOT_DATASET.exists()
+    and _COMPONENT1_ALERTS.exists()
+)
+DEFAULT_DATASET = _DATASET_OVERRIDE or str(
+    _COMPONENT1_ALERTS if USING_COMPONENT1_FALLBACK else _EDGE_IIOT_DATASET
 )
 
 DATASETS = {
-    "EdgeIIoT Train (80%)": DEFAULT_DATASET,
-    # "EdgeIIoT Test (20%)": str(DATA_DIR / "EdgeIIoT_test_20_with_incident_id.csv"),
+    ("Component 1 alerts (fallback)" if USING_COMPONENT1_FALLBACK else "EdgeIIoT Train (80%)"):
+        DEFAULT_DATASET,
 }
 
 # ---------------------------------------------------------------------------
@@ -43,14 +51,14 @@ DATASETS = {
 LABEL_COLUMN = "Attack_type"          # multi-class label (Normal, DDoS_UDP, ...)
 BINARY_LABEL_COLUMN = "Attack_label"  # 0 = normal, 1 = attack
 # Other names tried if LABEL_COLUMN isn't in the file (case, spaces and _ ignored)
-LABEL_CANDIDATES = ["Attack_type", "attack_cat", "attack", "label_name", "class", "category",
+LABEL_CANDIDATES = ["Attack_type", "true_type", "attack_cat", "attack", "label_name", "class", "category",
                     "label", "type", "target", "y"]
 BINARY_LABEL_CANDIDATES = ["Attack_label", "is_attack", "binary_label", "label_binary"]
 # If the attack type is label-encoded as numbers, map them to names here, e.g.
 # LABEL_NAMES = {"0": "Backdoor", "1": "DDoS_HTTP", ..., "7": "Normal", ...}
 LABEL_NAMES = {}
-INCIDENT_ID_CANDIDATES = ["incident_id", "Incident_ID", "IncidentID", "incident ID", "Incident Id"]
-TIME_CANDIDATES = ["frame.time", "timestamp", "Timestamp", "time", "datetime"]
+INCIDENT_ID_CANDIDATES = ["incident_id", "Incident_ID", "IncidentID", "incident ID", "Incident Id", "flow_id"]
+TIME_CANDIDATES = ["frame.time", "timestamp", "Timestamp", "time", "datetime", "event_time"]
 SRC_IP_CANDIDATES = ["ip.src_host", "src_ip", "Src IP", "source_ip"]
 DST_IP_CANDIDATES = ["ip.dst_host", "dst_ip", "Dst IP", "destination_ip"]
 
@@ -116,6 +124,9 @@ SQLI_URI_PATTERN = "/vulnerabilities/sqli"
 # Same rule as backend/component2_xai/DDoS_http/config.py (FLOOD_URI_REGEX): an attack whose
 # request is the repeated flood target URL. A multi-class label in DDOS_HTTP_TYPES also counts.
 DDOS_HTTP_TYPES = {"ddos_http", "ddos http", "ddos_http_flood", "ddos http flood"}
+DDOS_ICMP_TYPES = {"ddos_icmp", "ddos icmp", "ddos_icmp_flood", "ddos icmp flood"}
+DDOS_TCP_TYPES = {"ddos_tcp", "ddos tcp", "ddos_tcp_syn", "ddos tcp syn"}
+DDOS_UDP_TYPES = {"ddos_udp", "ddos udp", "ddos_udp_flood", "ddos udp flood"}
 DDOS_HTTP_URI_REGEX = r"^https?://[^/]+/dvwa/vulnerabilities/?$"
 
 # Web Injection XAI page (SQLi · XSS · Uploading): same rules as

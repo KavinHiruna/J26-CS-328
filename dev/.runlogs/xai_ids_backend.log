@@ -1,0 +1,14 @@
+[backend] dataset : D:\ReSearch\J26-CS-328\dev\data\EdgeIIoT_train_80_with_incident_id.csv
+[backend] model   : D:\ReSearch\J26-CS-328\dev\backend\model\rf_edgeiiot.joblib
+[data] loading D:\ReSearch\J26-CS-328\dev\data\EdgeIIoT_train_80_with_incident_id.csv ...
+[data] 126,240 rows x 64 columns
+[data] columns: ['Incident ID', 'Incident_ID', 'frame.time', 'ip.src_host', 'ip.dst_host', 'arp.dst.proto_ipv4', 'arp.opcode', 'arp.hw.size', 'arp.src.proto_ipv4', 'icmp.checksum', 'icmp.seq_le', 'icmp.transmit_timestamp', 'icmp.unused', 'http.file_data', 'http.content_length', 'http.request.uri.query', 'http.request.method', 'http.referer', 'http.request.full_uri', 'http.request.version', 'http.response', 'http.tls_port', 'tcp.ack', 'tcp.ack_raw', 'tcp.checksum', 'tcp.connection.fin', 'tcp.connection.rst', 'tcp.connection.syn', 'tcp.connection.synack', 'tcp.dstport', 'tcp.flags', 'tcp.flags.ack', 'tcp.len', 'tcp.options', 'tcp.payload', 'tcp.seq', 'tcp.srcport', 'udp.port', 'udp.stream', 'udp.time_delta', 'dns.qry.name', 'dns.qry.name.len', 'dns.qry.qu', 'dns.qry.type', 'dns.retransmission', 'dns.retransmit_request', 'dns.retransmit_request_in', 'mqtt.conack.flags', 'mqtt.conflag.cleansess', 'mqtt.conflags', 'mqtt.hdrflags', 'mqtt.len', 'mqtt.msg_decoded_as', 'mqtt.msg', 'mqtt.msgtype', 'mqtt.proto_len', 'mqtt.protoname', 'mqtt.topic', 'mqtt.topic_len', 'mqtt.ver', 'mbtcp.len', 'mbtcp.trans_id', 'mbtcp.unit_id', 'Attack_label']
+[data] no multi-class label column; using 'Attack_label' as Normal/Attack
+[data] several incident ID columns ['Incident ID', 'Incident_ID']; using 'Incident ID'
+[data] frame.time not usable - assigned synthetic timestamps from 2026-09-21 08:00:00 every 1.0s
+[model] loaded D:\ReSearch\J26-CS-328\dev\backend\model\rf_edgeiiot.joblib (71 features)
+
+  XAI-IDS backend API running at http://0.0.0.0:5001/api
+
+ * Serving Flask app 'backend.common.xai_ids.api'
+ * Debug mode: off

@@ -40,6 +40,9 @@ Each page opens with `?incident=<ID>` selected and has a "← Back to XAI IDS" b
 | Page | Default URL | Override (`settings.py` or env var) | Start it (from `dev/`) |
 |---|---|---|---|
 | Web Injection XAI | http://localhost:8501 | `SQLI_XAI_URL` | `python -m streamlit run frontend/pages/com2_attack/web_injection.py --server.port 8501` |
-| DDoS HTTP Flood XAI | http://localhost:8510 | `DDOS_XAI_URL` | `python -m streamlit run frontend/pages/com2_attack/ddos_http.py --server.port 8510` |
+| DDoS HTTP Flood XAI | http://localhost:8510 | `DDOS_HTTP_XAI_URL` (`DDOS_XAI_URL` legacy) | `python -m streamlit run frontend/pages/com2_attack/ddos_http.py --server.port 8510` |
+| DDoS ICMP XAI | http://localhost:8511 | `ICMP_XAI_URL` | `python -m streamlit run frontend/pages/com2_attack/network_flood.py --server.port 8511` |
+| DDoS TCP SYN XAI | http://localhost:8512 | `DDOS_TCP_XAI_URL` | `python -m streamlit run frontend/pages/com2_attack/ddos_tcp.py --server.port 8512` |
+| DDoS UDP XAI | http://localhost:8513 | `DDOS_UDP_XAI_URL` | `python -m streamlit run frontend/pages/com2_attack/ddos_udp.py --server.port 8513` |
 
 The XAI pages link back to `XAI_IDS_URL` (default http://127.0.0.1:5000).

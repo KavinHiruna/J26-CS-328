@@ -27,7 +27,9 @@
   <div class="topbar-right">
     <a class="top-link" id="sqliTopBtn" href="#" target="_blank" rel="noopener" title="Open the Web Injection XAI page">🛡 Web Injection XAI</a>
     <a class="top-link" id="ddosTopBtn" href="#" target="_blank" rel="noopener" title="Open the DDoS HTTP Flood XAI page">🌊 HTTP Flood XAI</a>
-    <a class="top-link" id="icmpTopBtn" href="#" target="_blank" rel="noopener" title="Open the DDoS Network Flood XAI page (TCP SYN · UDP · ICMP)">📡 Network Flood XAI</a>
+    <a class="top-link" id="icmpTopBtn" href="#" target="_blank" rel="noopener" title="Open the DDoS ICMP XAI page">📡 ICMP XAI</a>
+    <a class="top-link" id="tcpTopBtn" href="#" target="_blank" rel="noopener" title="Open the DDoS TCP SYN XAI page">🔗 TCP SYN XAI</a>
+    <a class="top-link" id="udpTopBtn" href="#" target="_blank" rel="noopener" title="Open the DDoS UDP XAI page">📨 UDP XAI</a>
     <div class="divider-v"></div>
     <button class="bell" id="bellBtn" title="Open incidents">
       <svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
@@ -92,7 +94,15 @@
         </a>
         <a class="xai-dash d-icmp" id="icmpDashBtn" href="#" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>
-          <span><b>DDoS Network Flood</b><small>TCP SYN · UDP · ICMP</small></span>
+          <span><b>DDoS ICMP Flood</b><small>Network flood explainer</small></span>
+        </a>
+        <a class="xai-dash d-tcp" id="tcpDashBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18M5 5l14 14M19 5 5 19"/></svg>
+          <span><b>DDoS TCP SYN</b><small>TCP SYN flood explainer</small></span>
+        </a>
+        <a class="xai-dash d-udp" id="udpDashBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 3v13m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+          <span><b>DDoS UDP Flood</b><small>UDP flood explainer</small></span>
         </a>
       </div>
 
@@ -208,7 +218,7 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
-<script>window.XAI_IDS_API = {{ api_base|tojson }}; window.SQLI_XAI_URL = {{ sqli_xai_url|tojson }}; window.DDOS_XAI_URL = {{ ddos_xai_url|tojson }}; window.ICMP_XAI_URL = {{ icmp_xai_url|tojson }};</script>
+<script>window.XAI_IDS_API = {{ api_base|tojson }}; window.SQLI_XAI_URL = {{ sqli_xai_url|tojson }}; window.DDOS_HTTP_XAI_URL = {{ ddos_http_xai_url|tojson }}; window.ICMP_XAI_URL = {{ icmp_xai_url|tojson }}; window.DDOS_TCP_XAI_URL = {{ ddos_tcp_xai_url|tojson }}; window.DDOS_UDP_XAI_URL = {{ ddos_udp_xai_url|tojson }};</script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

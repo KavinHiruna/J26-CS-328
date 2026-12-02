@@ -19,8 +19,11 @@ app = Flask(
 @app.route("/")
 def index():
     return render_template("index.html", api_base=settings.BACKEND_URL,
-                           sqli_xai_url=settings.SQLI_XAI_URL, ddos_xai_url=settings.DDOS_XAI_URL,
-                           icmp_xai_url=settings.ICMP_XAI_URL)
+                           sqli_xai_url=settings.SQLI_XAI_URL,
+                           ddos_http_xai_url=settings.DDOS_HTTP_XAI_URL,
+                           icmp_xai_url=settings.ICMP_XAI_URL,
+                           ddos_tcp_xai_url=settings.DDOS_TCP_XAI_URL,
+                           ddos_udp_xai_url=settings.DDOS_UDP_XAI_URL)
 
 
 if __name__ == "__main__":

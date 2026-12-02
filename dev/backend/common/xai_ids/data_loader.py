@@ -182,7 +182,7 @@ class IncidentDataset:
             is_web |= attack & text.str.contains(config.WEB_XSS_REGEX, case=False, regex=True)
             is_web |= attack & df[uri_col].astype(str).str.contains(config.WEB_UPLOAD_REGEX, case=False, regex=True)
         df["_is_web_injection"] = is_web.to_numpy(dtype=bool)
-        is_icmp = pd.Series(False, index=df.index)
+        is_icmp = df[self.label_col].str.lower().isin(config.DDOS_ICMP_TYPES)
         for c in config.ICMP_COLUMNS:
             if c in df.columns:
                 is_icmp |= ~df[c].astype(str).str.strip().isin(["", "0", "0.0", "nan"])
@@ -196,9 +196,10 @@ class IncidentDataset:
             ack = df["tcp.flags.ack"].astype(str).str.strip().str.startswith("1") if "tcp.flags.ack" in df.columns else False
             syn = df["tcp.connection.syn"].astype(str).str.strip().str.startswith("1") & ~ack
         outsider = ~df["ip.src_host"].astype(str).isin(config.TESTBED_HOSTS) if "ip.src_host" in df.columns else True
-        df["_is_ddos_tcp"] = (attack & syn & outsider & valid_time).to_numpy(dtype=bool)
+        is_ddos_tcp = df[self.label_col].str.lower().isin(config.DDOS_TCP_TYPES)
+        df["_is_ddos_tcp"] = (attack & (syn | is_ddos_tcp) & outsider & valid_time).to_numpy(dtype=bool)
         # UDP flood detection
-        is_udp = pd.Series(False, index=df.index)
+        is_udp = df[self.label_col].str.lower().isin(config.DDOS_UDP_TYPES)
         for c in config.UDP_COLUMNS:
             if c in df.columns:
                 is_udp |= ~df[c].astype(str).str.strip().isin(["", "0", "0.0", "nan"])

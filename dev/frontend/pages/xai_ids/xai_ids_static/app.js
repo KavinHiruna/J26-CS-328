@@ -49,17 +49,26 @@ const stBadge = (s) => `<span class="badge st-${esc(s)}">${esc(s)}</span>`;
 // from the dataset (label / request URI), not the model.
 const XAI_PAGES = [
   { key: "sqli", flag: "is_web_injection", url: (window.SQLI_XAI_URL || "").replace(/\/$/, ""),
-    label: "🛡 Web Injection XAI", name: "Web Injection XAI", top: "sqliTopBtn", dash: "sqliDashBtn" },
-  { key: "ddos", flag: "is_ddos_http", url: (window.DDOS_XAI_URL || "").replace(/\/$/, ""),
-    label: "🌊 HTTP Flood XAI", name: "DDoS HTTP Flood XAI", top: "ddosTopBtn", dash: "ddosDashBtn" },
-  { key: "icmp", flag: "is_ddos_tcp", url: (window.ICMP_XAI_URL || "").replace(/\/$/, ""),
-    label: "📡 Network Flood XAI", name: "DDoS Network Flood XAI", top: "icmpTopBtn", dash: "icmpDashBtn" },
-  { key: "icmp_udp", flag: "is_ddos_udp", url: (window.ICMP_XAI_URL || "").replace(/\/$/, ""),
-    label: "📡 Network Flood XAI", name: "DDoS Network Flood XAI", top: "icmpTopBtn", dash: "icmpDashBtn" },
-  { key: "icmp_icmp", flag: "is_ddos_icmp", url: (window.ICMP_XAI_URL || "").replace(/\/$/, ""),
-    label: "📡 Network Flood XAI", name: "DDoS Network Flood XAI", top: "icmpTopBtn", dash: "icmpDashBtn" },
+    label: "Web Injection XAI", name: "Web Injection XAI", top: "sqliTopBtn", dash: "sqliDashBtn" },
+  { key: "ddos_http", flag: "is_ddos_http", url: (window.DDOS_HTTP_XAI_URL || window.DDOS_XAI_URL || "").replace(/\/$/, ""),
+    label: "HTTP Flood XAI", name: "DDoS HTTP Flood XAI", top: "ddosTopBtn", dash: "ddosDashBtn" },
+  { key: "ddos_icmp", flag: "is_ddos_icmp", url: (window.ICMP_XAI_URL || "").replace(/\/$/, ""),
+    label: "ICMP Flood XAI", name: "DDoS ICMP XAI", top: "icmpTopBtn", dash: "icmpDashBtn" },
+  { key: "ddos_tcp", flag: "is_ddos_tcp", url: (window.DDOS_TCP_XAI_URL || "").replace(/\/$/, ""),
+    label: "TCP SYN XAI", name: "DDoS TCP SYN XAI", top: "tcpTopBtn", dash: "tcpDashBtn" },
+  { key: "ddos_udp", flag: "is_ddos_udp", url: (window.DDOS_UDP_XAI_URL || "").replace(/\/$/, ""),
+    label: "UDP Flood XAI", name: "DDoS UDP XAI", top: "udpTopBtn", dash: "udpDashBtn" },
 ];
-const pageFor = (inc) => XAI_PAGES.find((p) => p.url && inc[p.flag]);
+const pageFor = (inc) => {
+  const type = String(inc.type || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const byType = type.includes("ddoshttp") ? "ddos_http"
+    : type.includes("ddosicmp") ? "ddos_icmp"
+    : type.includes("ddostcp") ? "ddos_tcp"
+    : type.includes("ddosudp") ? "ddos_udp"
+    : null;
+  return XAI_PAGES.find((p) => p.url && p.key === byType)
+    || XAI_PAGES.find((p) => p.url && inc[p.flag]);
+};
 const xaiUrl = (p, id) => (id ? `${p.url}/?incident=${encodeURIComponent(id)}` : `${p.url}/`);
 const xaiLink = (inc) => {
   const p = pageFor(inc);
@@ -288,6 +297,12 @@ function probsHTML(pred) {
       <span style="text-align:right">${pct(t.p)}</span></div>`).join("");
 }
 function explainHTML(x) {
+  if (!x.contributions.length) {
+    return `
+      <div class="sub-h">Prediction explanation</div>
+      <div class="xai-summary">${esc(x.summary)}</div>
+      <div class="method">Source: ${esc(x.method)}.</div>`;
+  }
   const max = Math.max(...x.contributions.map((c) => Math.abs(c.contribution)), 1e-9);
   return `
     <div class="sub-h">Why the model decided this</div>

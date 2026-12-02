@@ -30,6 +30,10 @@ except ImportError:
     from common.v2_features import V2FeatureEncoder
 
 
+class _RecordedPrediction:
+    """Marker for datasets that contain upstream predictions instead of raw features."""
+
+
 def feature_columns(df, label_col, id_col, extra_skip=()):
     skip = set(config.NON_FEATURE_COLUMNS) | {label_col, id_col, config.BINARY_LABEL_COLUMN} | set(extra_skip)
     feats = []
@@ -58,6 +62,20 @@ class Detector:
         self.ds = dataset
         self.info = {}
         self._v2_encoder = None
+        self._recorded_predictions = {
+            "predicted_type", "confidence_raw"
+        }.issubset(dataset.df.columns)
+        if self._recorded_predictions:
+            self.model = _RecordedPrediction()
+            self.features = []
+            self.classes = dataset.attack_types
+            self.info = {
+                "source": "Recorded Component 1 predictions",
+                "explanation": "Original model input features are not present in this alert export.",
+            }
+            print("[model] using recorded Component 1 predictions; feature explanations are unavailable",
+                  flush=True)
+            return
         path = config.MODEL_PATH
         if path.exists():
             bundle = joblib.load(path)
@@ -145,6 +163,19 @@ class Detector:
         return x if hasattr(self.model, "feature_names_in_") else x.to_numpy(dtype=np.float32)
 
     def predict(self, pos):
+        if self._recorded_predictions:
+            row = self.ds.df.iloc[pos]
+            label = str(row["predicted_type"])
+            actual = str(row[self.ds.label_col])
+            confidence = float(pd.to_numeric(row["confidence_raw"], errors="coerce") or 0.0)
+            return {
+                "predicted": label,
+                "confidence": confidence,
+                "is_attack": label != "Normal",
+                "actual": actual,
+                "correct": label == actual,
+                "top": [{"label": label, "p": confidence}],
+            }
         x = self._x(pos)
         proba = self.model.predict_proba(x)[0]
         order = np.argsort(proba)[::-1]
@@ -160,6 +191,18 @@ class Detector:
         }
 
     def explain(self, pos, top_n=12):
+        if self._recorded_predictions:
+            prediction = self.predict(pos)
+            return {
+                "predicted": prediction["predicted"],
+                "confidence": prediction["confidence"],
+                "method": "Recorded Component 1 result",
+                "contributions": [],
+                "summary": (
+                    "This fallback alert export contains Component 1's predicted label and confidence, "
+                    "but omits the input features required to calculate feature attributions."
+                ),
+            }
         x = self._x(pos)
         proba = self.model.predict_proba(x)[0]
         k = int(np.argmax(proba))

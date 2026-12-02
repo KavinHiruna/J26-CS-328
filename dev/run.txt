@@ -1,0 +1,17 @@
+cd D:\ReSearch\J26-CS-328\dev
+.\.venv313\Scripts\python.exe -m backend.common.xai_ids.server
+
+cd D:\ReSearch\J26-CS-328\dev
+.\.venv313\Scripts\python.exe frontend\pages\xai_ids\app.py
+
+cd D:\ReSearch\J26-CS-328\dev
+.\.venv313\Scripts\python.exe -m streamlit run frontend\pages\com2_attack\ddos_http.py --server.port 8510
+
+cd D:\ReSearch\J26-CS-328\dev
+.\.venv313\Scripts\python.exe -m streamlit run frontend\pages\com2_attack\network_flood.py --server.port 8511
+
+cd D:\ReSearch\J26-CS-328\dev
+.\.venv313\Scripts\python.exe -m streamlit run frontend\pages\com2_attack\ddos_tcp.py --server.port 8512
+
+cd D:\ReSearch\J26-CS-328\dev
+.\.venv313\Scripts\python.exe -m streamlit run frontend\pages\com2_attack\ddos_udp.py --server.port 8513
